@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #001428; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const fontSize = 16;
+const lineH = 30;
+const colW = 44;
+let drops = [];
+
+function initDrops() {
+  const cols = Math.floor(canvas.width / colW);
+  drops = Array(cols).fill(0).map(() => Math.random() * -15);
+}
+initDrops();
+window.addEventListener('resize', initDrops);
+
+function draw() {
+  ctx.fillStyle = 'rgba(0, 20, 40, 0.22)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = `bold ${fontSize}px "Courier New"`;
+
+  const cols = Math.floor(canvas.width / colW);
+  for (let i = 0; i < cols; i++) {
+    const x = i * colW + 10;
+    const y = drops[i] * lineH;
+    const char = Math.random() > 0.5 ? '0' : '1';
+
+    ctx.fillStyle = i % 4 === 0 ? 'rgba(220, 255, 90, 1)' : 'rgba(121, 195, 0, 1)';
+    ctx.fillText(char, x, y);
+
+    if (drops[i] * lineH > canvas.height && Math.random() > 0.97) drops[i] = 0;
+    drops[i] += 0.55;
+  }
+}
+
+setInterval(draw, 45);
+</script>
+</body>
+</html>
