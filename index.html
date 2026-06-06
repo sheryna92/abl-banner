@@ -4,22 +4,32 @@
 <meta charset="UTF-8">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #001428; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; }
+  html, body { width: 100%; height: 100%; background: #002855; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; }
+  canvas { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 40, 85, 0.55); pointer-events: none; }
+  .content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  .pill { display: inline-block; background: #79C300; color: #002855; font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 20px; margin-bottom: 16px; letter-spacing: 0.06em; }
+  h1 { color: #ffffff; font-size: 28px; font-weight: 700; margin-bottom: 12px; line-height: 1.2; }
+  p { color: rgba(255,255,255,0.78); font-size: 13px; line-height: 1.75; max-width: 520px; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div class="overlay"></div>
+<div class="content">
+
+  <h1>Data Governance Hub</h1>
+  <p>Understand data ownership and accountability, learn how to manage it responsibly, and find the policies that apply to you. Everything you need to handle ABL Group data the right way.</p>
+</div>
 <script>
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 
 function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  canvas.width = document.body.clientWidth || 1400;
+  canvas.height = document.body.clientHeight || 400;
+  initDrops();
 }
-resize();
-window.addEventListener('resize', resize);
 
 const fontSize = 16;
 const lineH = 30;
@@ -30,13 +40,14 @@ function initDrops() {
   const cols = Math.floor(canvas.width / colW);
   drops = Array(cols).fill(0).map(() => Math.random() * -15);
 }
-initDrops();
-window.addEventListener('resize', initDrops);
+
+window.addEventListener('load', resize);
+window.addEventListener('resize', resize);
+resize();
 
 function draw() {
-  ctx.fillStyle = 'rgba(0, 20, 40, 0.22)';
+  ctx.fillStyle = 'rgba(0, 40, 85, 0.25)';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
   ctx.font = `bold ${fontSize}px "Courier New"`;
 
   const cols = Math.floor(canvas.width / colW);
@@ -44,10 +55,8 @@ function draw() {
     const x = i * colW + 10;
     const y = drops[i] * lineH;
     const char = Math.random() > 0.5 ? '0' : '1';
-
     ctx.fillStyle = i % 4 === 0 ? 'rgba(220, 255, 90, 1)' : 'rgba(121, 195, 0, 1)';
     ctx.fillText(char, x, y);
-
     if (drops[i] * lineH > canvas.height && Math.random() > 0.97) drops[i] = 0;
     drops[i] += 0.55;
   }
